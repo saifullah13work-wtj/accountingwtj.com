@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="id" class="h-full antialiased">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WTJ Finance — PT Wisan Tri Jaya</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+            colors: {
+              brand: {
+                50: '#eef2ff',
+                100: '#e0e7ff',
+                500: '#6366f1',
+                600: '#4f46e5',
+                700: '#4338ca',
+                900: '#312e81',
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+    <style>
+      body { font-family: 'Inter', system-ui, sans-serif; }
+      .tabular-nums { font-variant-numeric: tabular-nums; }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.85);
+        backdrop-filter: blur(12px);
+      }
+      .dark .glass-panel {
+        background: rgba(15, 23, 42, 0.82);
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in { animation: fadeIn 0.28s ease-out forwards; }
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+      .dark ::-webkit-scrollbar-thumb { background: #334155; }
+    </style>
+  </head>
+  <body class="h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Modal Container -->
+    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+      <div class="w-full max-w-lg rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden animate-fade-in">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800">
+          <div>
+            <h3 id="modalTitle" class="text-base font-bold text-slate-900 dark:text-white">Detail Laporan</h3>
+            <p id="modalSubtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+          </div>
+          <button id="closeModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="modalBody" class="px-6 py-5 space-y-3 text-sm"></div>
+        <div id="modalFooter" class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2"></div>
+      </div>
+    </div>
+
+    <!-- LOGIN VIEW -->
+    <section id="loginView" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 relative overflow-hidden">
+      <div class="absolute -top-32 -left-32 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+      <div class="absolute -bottom-32 -right-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl"></div>
+
+      <div class="relative w-full max-w-md rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl border border-white/20 p-8 sm:p-10 animate-fade-in">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30">
+            <i data-lucide="landmark" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">WTJ Finance</h1>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">PT Wisan Tri Jaya · Internal Ledger</p>
+          </div>
+        </div>
+
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Masuk ke Dashboard</h2>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 mb-6">Gunakan akun Firebase internal yang telah terdaftar.</p>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="email" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Email</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="email"
+                type="email"
+                required
+                placeholder="nama@wisantrijaya.com"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input
+                id="password"
+                type="password"
+                required
+                placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+              />
+            </div>
+          </div>
+
+          <button
+            id="loginSubmitBtn"
+            type="submit"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 transition"
+          >
+            <span>Masuk ke Sistem</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <p id="loginError" class="hidden mt-4 text-xs font-medium text-rose-600 bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900 rounded-xl px-3.5 py-2.5"></p>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Firestore Connected</span>
+          <span>Region: Jakarta</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN APP VIEW -->
+    <div id="appView" class="hidden min-h-screen flex">
+      <!-- Sidebar Backdrop (Mobile) -->
+      <div id="sidebarBackdrop" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden"></div>
+
+      <!-- Sidebar -->
+      <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+              <i data-lucide="landmark" class="w-5 h-5"></i>
+            </div>
+            <div class="leading-tight">
+              <div class="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white">WTJ Finance</div>
+              <div class="text-[11px] font-medium text-slate-400">PT Wisan Tri Jaya</div>
+            </div>
+          </div>
+          <button id="closeSidebarBtn" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+          <div class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Menu Utama</div>
+          <button type="button" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>Dashboard</span>
+          </button>
+          <button type="button" data-tab="input" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+            <span>Input Laporan Harian</span>
+          </button>
+          <button type="button" data-tab="ledger" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="table-2" class="w-4 h-4"></i>
+            <span>Buku Besar & Lock</span>
+          </button>
+          <button type="button" data-tab="audit" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>Audit Trail</span>
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3">
+            <div class="text-[11px] font-medium text-slate-400">Akun Aktif</div>
+            <div id="sidebarUserEmail" class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate mt-0.5">-</div>
+          </div>
+          <button id="logoutBtn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/70 transition">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Keluar Sistem</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Column -->
+      <div class="flex-1 flex flex-col min-w-0">
+        <!-- Top Header -->
+        <header class="sticky top-0 z-20 h-16 glass-panel border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <button id="openSidebarBtn" type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+              <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h1 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-tight">Dashboard Ringkasan</h1>
+              <p id="pageSubtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Pemantauan arus kas harian J-BILLIARD & J-CAFE secara real-time</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="refreshBtn" type="button" title="Muat Ulang Data" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+            <button id="exportCsvBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+            <button id="themeToggleBtn" type="button" title="Ganti Tema" class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+              <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+              <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+          <!-- TAB: DASHBOARD -->
+          <section id="tab-dashboard" class="tab-panel space-y-6 animate-fade-in">
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Net Cash</span>
+                  <div class="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                    <i data-lucide="wallet" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpiTotalNet" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-3 tabular-nums">Rp 0</div>
+                <div id="kpiTotalSub" class="text-xs text-slate-500 mt-1">Dari 0 laporan termuat</div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">J-BILLIARD</span>
+                  <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center">
+                    <i data-lucide="circle-dot" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpiBilliard" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-3 tabular-nums">Rp 0</div>
+                <div id="kpiBilliardSub" class="text-xs text-slate-500 mt-1">0 laporan</div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">J-CAFE</span>
+                  <div class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                    <i data-lucide="coffee" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div id="kpiCafe" class="text-2xl font-extrabold text-slate-900 dark:text-white mt-3 tabular-nums">Rp 0</div>
+                <div id="kpiCafeSub" class="text-xs text-slate-500 mt-1">0 laporan</div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Status Penguncian</span>
+                  <div class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                  </div>
+                </div>
+                <div class="flex items-baseline gap-2 mt-3">
+                  <span id="kpiLocked" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">0</span>
+                  <span class="text-xs text-slate-400">terkunci</span>
+                  <span class="text-slate-300 dark:text-slate-700">/</span>
+                  <span id="kpiDraft" class="text-lg font-bold text-amber-600 dark:text-amber-400 tabular-nums">0</span>
+                  <span class="text-xs text-slate-400">draft</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                  <div id="kpiLockBar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">Tren Net Total Harian</h3>
+                    <p class="text-xs text-slate-400">Perbandingan arus kas J-BILLIARD & J-CAFE</p>
+                  </div>
+                </div>
+                <div class="h-64">
+                  <canvas id="trendChart"></canvas>
+                </div>
+              </div>
+
+              <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-5 shadow-sm flex flex-col">
+                <div class="mb-4">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Komposisi Unit</h3>
+                  <p class="text-xs text-slate-400">Proporsi kontribusi pendapatan bersih</p>
+                </div>
+                <div class="h-52 flex-1 flex items-center justify-center">
+                  <canvas id="unitChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Recent Reports Preview -->
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white">Aktivitas Laporan Terbaru</h3>
+                <button type="button" data-goto="ledger" class="text-xs font-semibold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+                  <span>Lihat Semua</span>
+                  <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <tr>
+                      <th class="px-5 py-3 text-left">Tanggal</th>
+                      <th class="px-5 py-3 text-left">Unit</th>
+                      <th class="px-5 py-3 text-right">Net Total</th>
+                      <th class="px-5 py-3 text-left">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="recentReportsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: INPUT LAPORAN -->
+          <section id="tab-input" class="tab-panel hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div class="lg:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-6 shadow-sm">
+                <div class="flex items-center justify-between mb-5">
+                  <div>
+                    <h2 class="text-base font-bold text-slate-900 dark:text-white">Formulir Laporan Harian</h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Simpan sebagai draft sebelum dilakukan tutup hari (Lock & Carry-Over).</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border border-amber-200/60 dark:border-amber-900">Mode Draft</span>
+                </div>
+
+                <form id="reportForm" class="space-y-4">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label for="unit" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Unit Usaha</label>
+                      <select id="unit" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="J-BILLIARD">J-BILLIARD</option>
+                        <option value="J-CAFE">J-CAFE</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label for="date" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Tanggal Laporan</label>
+                      <input id="date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div>
+                      <label for="bank" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Penerimaan BANK (+)</label>
+                      <input id="bank" type="number" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label for="cash" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Penerimaan CASH (+)</label>
+                      <input id="cash" type="number" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div>
+                      <label for="refund" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1.5">Refund (−)</label>
+                      <input id="refund" type="number" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                    </div>
+                    <div>
+                      <label for="rounding" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Rounding (±)</label>
+                      <input id="rounding" type="number" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                    </div>
+                    <div class="sm:col-span-2">
+                      <label for="budgeting" class="block text-xs font-semibold text-rose-600 dark:text-rose-400 mb-1.5">Budgeting / Pengeluaran Operasional (−)</label>
+                      <input id="budgeting" type="number" step="any" value="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-rose-500" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="notes" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Catatan Tambahan (Opsional)</label>
+                    <textarea id="notes" rows="2" placeholder="Keterangan selisih, setoran, atau catatan shift..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-3 pt-2">
+                    <button id="saveBtn" type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-md shadow-indigo-500/20 transition">
+                      <i data-lucide="save" class="w-4 h-4"></i>
+                      <span>Simpan Draft Laporan</span>
+                    </button>
+                    <button id="resetFormBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">
+                      Reset
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Live Summary Calculator Card -->
+              <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white p-6 shadow-xl flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center gap-2 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-4">
+                    <i data-lucide="calculator" class="w-4 h-4"></i>
+                    <span>Kalkulator Real-Time</span>
+                  </div>
+                  <div class="space-y-3 text-sm">
+                    <div class="flex justify-between text-slate-300">
+                      <span>BANK</span>
+                      <span id="prevBank" class="tabular-nums font-medium">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-300">
+                      <span>CASH</span>
+                      <span id="prevCash" class="tabular-nums font-medium">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-rose-300">
+                      <span>Refund (−)</span>
+                      <span id="prevRefund" class="tabular-nums font-medium">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-300">
+                      <span>Rounding (±)</span>
+                      <span id="prevRounding" class="tabular-nums font-medium">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between text-rose-300">
+                      <span>Budgeting (−)</span>
+                      <span id="prevBudgeting" class="tabular-nums font-medium">Rp 0</span>
+                    </div>
+                  </div>
+                  <div class="my-5 border-t border-white/15"></div>
+                  <div>
+                    <div class="text-xs text-indigo-300 font-medium">Estimasi Net Total</div>
+                    <div id="prevNet" class="text-3xl font-extrabold tracking-tight tabular-nums mt-1">Rp 0</div>
+                  </div>
+                </div>
+                <div class="mt-6 rounded-xl bg-white/10 p-3.5 text-xs text-slate-200 leading-relaxed">
+                  <strong>Info Proteksi:</strong> Laporan dengan status <span class="text-emerald-300 font-semibold">locked</span> tidak dapat ditimpa atau dihapus sesuai Firestore Security Rules.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: BUKU BESAR -->
+          <section id="tab-ledger" class="tab-panel hidden space-y-4 animate-fade-in">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 p-4 shadow-sm flex flex-wrap items-center gap-3">
+              <div class="relative flex-1 min-w-[200px]">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="searchInput" type="text" placeholder="Cari ID, tanggal, atau catatan..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </div>
+              <select id="filterUnit" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium">
+                <option value="ALL">Semua Unit</option>
+                <option value="J-BILLIARD">J-BILLIARD</option>
+                <option value="J-CAFE">J-CAFE</option>
+              </select>
+              <select id="filterStatus" class="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium">
+                <option value="ALL">Semua Status</option>
+                <option value="draft">Draft</option>
+                <option value="locked">Locked</option>
+              </select>
+            </div>
+
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <tr>
+                      <th class="px-5 py-3.5 text-left">ID Dokumen</th>
+                      <th class="px-5 py-3.5 text-left">Unit</th>
+                      <th class="px-5 py-3.5 text-left">Tanggal</th>
+                      <th class="px-5 py-3.5 text-right">BANK</th>
+                      <th class="px-5 py-3.5 text-right">CASH</th>
+                      <th class="px-5 py-3.5 text-right">Net Total</th>
+                      <th class="px-5 py-3.5 text-left">Status</th>
+                      <th class="px-5 py-3.5 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="reportsBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB: AUDIT TRAIL -->
+          <section id="tab-audit" class="tab-panel hidden space-y-4 animate-fade-in">
+            <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+              <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Riwayat Audit Trail (Append-Only)</h2>
+                  <p class="text-xs text-slate-400">Setiap penguncian laporan tercatat permanen & tidak bisa diedit atau dihapus.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-900">Immutable</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead class="bg-slate-50 dark:bg-slate-800/60 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                    <tr>
+                      <th class="px-5 py-3 text-left">Waktu</th>
+                      <th class="px-5 py-3 text-left">Aksi</th>
+                      <th class="px-5 py-3 text-left">Target Dokumen</th>
+                      <th class="px-5 py-3 text-left">Aktor</th>
+                      <th class="px-5 py-3 text-right">Closing Balance</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+      import {
+        getAuth,
+        onAuthStateChanged,
+        signInWithEmailAndPassword,
+        signOut,
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+      import {
+        getFirestore,
+        collection,
+        doc,
+        getDocs,
+        limit,
+        orderBy,
+        query,
+        runTransaction,
+        serverTimestamp,
+        setDoc,
+      } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyBAU5IT34nai0iOnDhesmfKcJY5oW9dcG8",
+        authDomain: "wtj-akuntansi-internal.firebaseapp.com",
+        projectId: "wtj-akuntansi-internal",
+        storageBucket: "wtj-akuntansi-internal.firebasestorage.app",
+        messagingSenderId: "647885241721",
+        appId: "1:647885241721:web:182eff6b0845eaa8e7c3a8",
+        measurementId: "G-2FSW81TE9Y",
+      };
+
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+
+      const $ = (id) => document.getElementById(id);
+      let currentUser = null;
+      let allReports = [];
+      let trendChartInstance = null;
+      let unitChartInstance = null;
+
+      const formatRp = (val) => `Rp ${Number(val || 0).toLocaleString("id-ID")}`;
+
+      // Theme initialization
+      if (localStorage.getItem("wtj_theme") === "dark") {
+        document.documentElement.classList.add("dark");
+      }
+      $("themeToggleBtn").addEventListener("click", () => {
+        const isDark = document.documentElement.classList.toggle("dark");
+        localStorage.setItem("wtj_theme", isDark ? "dark" : "light");
+        renderCharts(allReports);
+      });
+
+      // Toast helper
+      function showToast(message, type = "info") {
+        const colors = {
+          success: "bg-emerald-600 text-white",
+          error: "bg-rose-600 text-white",
+          info: "bg-slate-900 text-white dark:bg-indigo-600",
+        };
+        const el = document.createElement("div");
+        el.className = `pointer-events-auto rounded-xl px-4 py-3 text-sm font-medium shadow-xl flex items-center gap-2 animate-fade-in ${colors[type] || colors.info}`;
+        el.textContent = message;
+        $("toastContainer").appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = "0";
+          el.style.transition = "opacity 0.25s ease";
+          setTimeout(() => el.remove(), 250);
+        }, 3500);
+      }
+
+      // Navigation tabs
+      const tabMeta = {
+        dashboard: ["Dashboard Ringkasan", "Pemantauan arus kas harian J-BILLIARD & J-CAFE secara real-time"],
+        input: ["Input Laporan Harian", "Catat penerimaan BANK, CASH, Refund, Rounding & Budgeting"],
+        ledger: ["Buku Besar & Lock", "Cari, filter, export CSV, dan lakukan tutup hari atomik"],
+        audit: ["Audit Trail", "Log aktivitas penguncian laporan yang bersifat permanen"],
+      };
+
+      function switchTab(tabName) {
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.add("hidden"));
+        const target = $(`tab-${tabName}`);
+        if (target) target.classList.remove("hidden");
+
+        document.querySelectorAll(".nav-btn").forEach((btn) => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? "nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300 transition"
+            : "nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 transition";
+        });
+
+        const [title, sub] = tabMeta[tabName] || tabMeta.dashboard;
+        $("pageTitle").textContent = title;
+        $("pageSubtitle").textContent = sub;
+
+        closeSidebar();
+        if (tabName === "audit") loadAuditLogs();
+        if (tabName === "dashboard") renderCharts(allReports);
+      }
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+      document.querySelectorAll("[data-goto]").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.goto));
+      });
+
+      // Mobile sidebar
+      function openSidebar() {
+        $("sidebar").classList.remove("-translate-x-full");
+        $("sidebarBackdrop").classList.remove("hidden");
+      }
+      function closeSidebar() {
+        $("sidebar").classList.add("-translate-x-full");
+        $("sidebarBackdrop").classList.add("hidden");
+      }
+      $("openSidebarBtn").addEventListener("click", openSidebar);
+      $("closeSidebarBtn").addEventListener("click", closeSidebar);
+      $("sidebarBackdrop").addEventListener("click", closeSidebar);
+
+      // Modal helpers
+      function closeModal() {
+        $("detailModal").classList.add("hidden");
+        $("detailModal").classList.remove("flex");
+      }
+      $("closeModalBtn").addEventListener("click", closeModal);
+      $("detailModal").addEventListener("click", (e) => {
+        if (e.target === $("detailModal")) closeModal();
+      });
+
+      function openReportDetail(r) {
+        $("modalTitle").textContent = `Detail Laporan — ${r.id}`;
+        $("modalSubtitle").textContent = `${r.unit} · ${r.date} · Status: ${(r.status || "draft").toUpperCase()}`;
+        $("modalBody").innerHTML = `
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl">
+            <div><span class="text-xs text-slate-400">BANK</span><div class="font-semibold tabular-nums">${formatRp(r.bank)}</div></div>
+            <div><span class="text-xs text-slate-400">CASH</span><div class="font-semibold tabular-nums">${formatRp(r.cash)}</div></div>
+            <div><span class="text-xs text-slate-400">Refund</span><div class="font-semibold text-rose-600 tabular-nums">${formatRp(r.refund)}</div></div>
+            <div><span class="text-xs text-slate-400">Rounding</span><div class="font-semibold tabular-nums">${formatRp(r.rounding)}</div></div>
+            <div><span class="text-xs text-slate-400">Budgeting</span><div class="font-semibold text-rose-600 tabular-nums">${formatRp(r.budgeting)}</div></div>
+            <div><span class="text-xs text-slate-400">Net Total</span><div class="font-extrabold text-indigo-600 dark:text-indigo-400 tabular-nums">${formatRp(r.netTotal)}</div></div>
+          </div>
+          ${r.notes ? `<div class="text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/40 p-3 rounded-xl"><strong>Catatan:</strong> ${r.notes}</div>` : ""}
+          <div class="text-xs text-slate-400 space-y-1">
+            <div>Diperbarui oleh: <span class="text-slate-600 dark:text-slate-300 font-medium">${r.updatedBy || "-"}</span></div>
+            ${r.lockedBy ? `<div>Dikunci oleh: <span class="text-emerald-600 font-medium">${r.lockedBy}</span></div>` : ""}
+            ${r.closingBalance !== undefined ? `<div>Closing Balance: <span class="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">${formatRp(r.closingBalance)}</span></div>` : ""}
+          </div>
+        `;
+        const footer = $("modalFooter");
+        footer.innerHTML = `<button type="button" id="modalCloseAction" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">Tutup</button>`;
+        $("modalCloseAction").addEventListener("click", closeModal);
+        if (r.status !== "locked") {
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = "px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold";
+          lockBtn.textContent = "Lock & Carry-Over";
+          lockBtn.addEventListener("click", () => {
+            closeModal();
+            lockReport(r.id, r);
+          });
+          footer.appendChild(lockBtn);
+        }
+        $("detailModal").classList.remove("hidden");
+        $("detailModal").classList.add("flex");
+      }
+
+      // Live calculator
+      $("date").value = new Date().toISOString().slice(0, 10);
+      function calcValues() {
+        const bank = Number($("bank").value || 0);
+        const cash = Number($("cash").value || 0);
+        const refund = Number($("refund").value || 0);
+        const rounding = Number($("rounding").value || 0);
+        const budgeting = Number($("budgeting").value || 0);
+        const net = bank + cash - refund + rounding - budgeting;
+        return { bank, cash, refund, rounding, budgeting, net };
+      }
+      function updatePreview() {
+        const v = calcValues();
+        $("prevBank").textContent = formatRp(v.bank);
+        $("prevCash").textContent = formatRp(v.cash);
+        $("prevRefund").textContent = formatRp(v.refund);
+        $("prevRounding").textContent = formatRp(v.rounding);
+        $("prevBudgeting").textContent = formatRp(v.budgeting);
+        $("prevNet").textContent = formatRp(v.net);
+      }
+      ["bank", "cash", "refund", "rounding", "budgeting"].forEach((id) => {
+        $(id).addEventListener("input", updatePreview);
+      });
+      $("resetFormBtn").addEventListener("click", () => {
+        ["bank", "cash", "refund", "rounding", "budgeting"].forEach((id) => ($(id).value = 0));
+        $("notes").value = "";
+        updatePreview();
+      });
+
+      function getNextDate(dateStr) {
+        const d = new Date(`${dateStr}T00:00:00Z`);
+        d.setUTCDate(d.getUTCDate() + 1);
+        return d.toISOString().slice(0, 10);
+      }
+
+      function statusBadge(status) {
+        const isLocked = status === "locked";
+        return isLocked
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-900">Locked</span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/70 dark:border-amber-900">Draft</span>`;
+      }
+
+      function unitBadge(unit) {
+        return unit === "J-BILLIARD"
+          ? `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">${unit}</span>`
+          : `<span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">${unit}</span>`;
+      }
+
+      function renderKPIs(reports) {
+        let totalNet = 0, billiardNet = 0, billiardCount = 0, cafeNet = 0, cafeCount = 0, locked = 0, draft = 0;
+        reports.forEach((r) => {
+          const n = Number(r.netTotal || 0);
+          totalNet += n;
+          if (r.unit === "J-BILLIARD") { billiardNet += n; billiardCount++; }
+          if (r.unit === "J-CAFE") { cafeNet += n; cafeCount++; }
+          if (r.status === "locked") locked++; else draft++;
+        });
+        $("kpiTotalNet").textContent = formatRp(totalNet);
+        $("kpiTotalSub").textContent = `Dari ${reports.length} laporan termuat`;
+        $("kpiBilliard").textContent = formatRp(billiardNet);
+        $("kpiBilliardSub").textContent = `${billiardCount} laporan`;
+        $("kpiCafe").textContent = formatRp(cafeNet);
+        $("kpiCafeSub").textContent = `${cafeCount} laporan`;
+        $("kpiLocked").textContent = locked;
+        $("kpiDraft").textContent = draft;
+        const pct = reports.length ? Math.round((locked / reports.length) * 100) : 0;
+        $("kpiLockBar").style.width = `${pct}%`;
+      }
+
+      function renderCharts(reports) {
+        const isDark = document.documentElement.classList.contains("dark");
+        const gridColor = isDark ? "rgba(148,163,184,0.12)" : "rgba(148,163,184,0.2)";
+        const tickColor = isDark ? "#94a3b8" : "#64748b";
+
+        const byDate = {};
+        let billiardSum = 0, cafeSum = 0;
+        reports.forEach((r) => {
+          if (!byDate[r.date]) byDate[r.date] = { billiard: 0, cafe: 0 };
+          const n = Number(r.netTotal || 0);
+          if (r.unit === "J-BILLIARD") { byDate[r.date].billiard += n; billiardSum += Math.max(0, n); }
+          if (r.unit === "J-CAFE") { byDate[r.date].cafe += n; cafeSum += Math.max(0, n); }
+        });
+        const dates = Object.keys(byDate).sort().slice(-14);
+
+        if (trendChartInstance) trendChartInstance.destroy();
+        trendChartInstance = new Chart($("trendChart"), {
+          type: "line",
+          data: {
+            labels: dates,
+            datasets: [
+              {
+                label: "J-BILLIARD",
+                data: dates.map((d) => byDate[d].billiard),
+                borderColor: "#0ea5e9",
+                backgroundColor: "rgba(14,165,233,0.12)",
+                tension: 0.35,
+                fill: true,
+              },
+              {
+                label: "J-CAFE",
+                data: dates.map((d) => byDate[d].cafe),
+                borderColor: "#f59e0b",
+                backgroundColor: "rgba(245,158,11,0.12)",
+                tension: 0.35,
+                fill: true,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor } } },
+            scales: {
+              x: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } },
+              y: { grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 11 } } },
+            },
+          },
+        });
+
+        if (unitChartInstance) unitChartInstance.destroy();
+        unitChartInstance = new Chart($("unitChart"), {
+          type: "doughnut",
+          data: {
+            labels: ["J-BILLIARD", "J-CAFE"],
+            datasets: [{
+              data: [billiardSum, cafeSum],
+              backgroundColor: ["#0ea5e9", "#f59e0b"],
+              borderWidth: 0,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: { legend: { position: "bottom", labels: { color: tickColor } } },
+          },
+        });
+      }
+
+      function renderTables() {
+        const search = $("searchInput").value.trim().toLowerCase();
+        const unitF = $("filterUnit").value;
+        const statusF = $("filterStatus").value;
+
+        const filtered = allReports.filter((r) => {
+          const matchUnit = unitF === "ALL" || r.unit === unitF;
+          const matchStatus = statusF === "ALL" || (r.status || "draft") === statusF;
+          const matchSearch =
+            !search ||
+            r.id.toLowerCase().includes(search) ||
+            (r.date || "").toLowerCase().includes(search) ||
+            (r.notes || "").toLowerCase().includes(search);
+          return matchUnit && matchStatus && matchSearch;
+        });
+
+        // Recent 6 on Dashboard
+        const recentBody = $("recentReportsBody");
+        recentBody.innerHTML = "";
+        if (!allReports.length) {
+          recentBody.innerHTML = `<tr><td colspan="4" class="px-5 py-8 text-center text-slate-400">Belum ada laporan tersimpan.</td></tr>`;
+        } else {
+          allReports.slice(0, 6).forEach((r) => {
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition";
+            tr.innerHTML = `
+              <td class="px-5 py-3 font-medium">${r.date || "-"}</td>
+              <td class="px-5 py-3">${unitBadge(r.unit)}</td>
+              <td class="px-5 py-3 text-right font-semibold tabular-nums">${formatRp(r.netTotal)}</td>
+              <td class="px-5 py-3">${statusBadge(r.status || "draft")}</td>
+            `;
+            tr.addEventListener("click", () => openReportDetail(r));
+            recentBody.appendChild(tr);
+          });
+        }
+
+        // Full ledger
+        const tbody = $("reportsBody");
+        tbody.innerHTML = "";
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="8" class="px-5 py-10 text-center text-slate-400">Tidak ada data yang cocok dengan filter.</td></tr>`;
+          return;
+        }
+        filtered.forEach((r) => {
+          const tr = document.createElement("tr");
+          tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/40 transition";
+          tr.innerHTML = `
+            <td class="px-5 py-3 font-mono text-xs text-slate-600 dark:text-slate-300">${r.id}</td>
+            <td class="px-5 py-3">${unitBadge(r.unit)}</td>
+            <td class="px-5 py-3 whitespace-nowrap">${r.date || "-"}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-slate-500">${formatRp(r.bank)}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-slate-500">${formatRp(r.cash)}</td>
+            <td class="px-5 py-3 text-right font-bold tabular-nums">${formatRp(r.netTotal)}</td>
+            <td class="px-5 py-3">${statusBadge(r.status || "draft")}</td>
+            <td class="px-5 py-3 text-right whitespace-nowrap space-x-1.5"></td>
+          `;
+          const actTd = tr.lastElementChild;
+          const detailBtn = document.createElement("button");
+          detailBtn.type = "button";
+          detailBtn.className = "px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800";
+          detailBtn.textContent = "Detail";
+          detailBtn.addEventListener("click", () => openReportDetail(r));
+          actTd.appendChild(detailBtn);
+
+          if ((r.status || "draft") !== "locked") {
+            const lockBtn = document.createElement("button");
+            lockBtn.type = "button";
+            lockBtn.className = "px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold";
+            lockBtn.textContent = "Lock";
+            lockBtn.addEventListener("click", () => lockReport(r.id, r));
+            actTd.appendChild(lockBtn);
+          }
+          tbody.appendChild(tr);
+        });
+      }
+
+      ["searchInput", "filterUnit", "filterStatus"].forEach((id) => {
+        $(id).addEventListener("input", renderTables);
+        $(id).addEventListener("change", renderTables);
+      });
+
+      async function loadReports() {
+        try {
+          const q = query(collection(db, "daily_reports"), orderBy("date", "desc"), limit(100));
+          const snap = await getDocs(q);
+          allReports = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderKPIs(allReports);
+          renderCharts(allReports);
+          renderTables();
+        } catch (err) {
+          showToast(`Gagal memuat laporan: ${err.message}`, "error");
+        }
+      }
+
+      async function loadAuditLogs() {
+        const body = $("auditBody");
+        body.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400">Memuat audit trail...</td></tr>`;
+        try {
+          const q = query(collection(db, "audit_logs"), orderBy("createdAt", "desc"), limit(50));
+          const snap = await getDocs(q);
+          body.innerHTML = "";
+          if (snap.empty) {
+            body.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400">Belum ada log penguncian.</td></tr>`;
+            return;
+          }
+          snap.forEach((docSnap) => {
+            const log = docSnap.data();
+            const ts = log.createdAt?.toDate ? log.createdAt.toDate().toLocaleString("id-ID") : "-";
+            const tr = document.createElement("tr");
+            tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/40";
+            tr.innerHTML = `
+              <td class="px-5 py-3 text-xs whitespace-nowrap text-slate-500">${ts}</td>
+              <td class="px-5 py-3 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">${log.action || "-"}</td>
+              <td class="px-5 py-3 font-mono text-xs">${log.targetDoc || "-"}</td>
+              <td class="px-5 py-3 text-xs">${log.actorEmail || "-"}</td>
+              <td class="px-5 py-3 text-right font-semibold tabular-nums">${formatRp(log.closingBalance)}</td>
+            `;
+            body.appendChild(tr);
+          });
+        } catch (err) {
+          body.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-rose-500">Gagal memuat audit logs: ${err.message}</td></tr>`;
+        }
+      }
+
+      async function lockReport(reportId, report) {
+        if (!currentUser) return;
+        const ok = confirm(`Kunci laporan ${reportId} secara permanen dan perbarui carry-over hari berikutnya?`);
+        if (!ok) return;
+
+        const reportRef = doc(db, "daily_reports", reportId);
+        const nextDate = getNextDate(report.date);
+        const carryRef = doc(db, "carry_over_balances", `${report.unit}_${nextDate}`);
+        const prevCarryRef = doc(db, "carry_over_balances", `${report.unit}_${report.date}`);
+        const auditRef = doc(collection(db, "audit_logs"));
+
+        try {
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(reportRef);
+            if (!snap.exists()) throw new Error("Laporan tidak ditemukan.");
+            const cur = snap.data();
+            if (cur.status === "locked") throw new Error("Laporan sudah terkunci.");
+
+            const prevSnap = await tx.get(prevCarryRef);
+            const opening = prevSnap.exists() ? Number(prevSnap.data().closingBalance || 0) : 0;
+            const closing = opening + Number(cur.netTotal || 0);
+
+            tx.update(reportRef, {
+              status: "locked",
+              openingBalance: opening,
+              closingBalance: closing,
+              lockedBy: currentUser.email,
+              lockedAt: serverTimestamp(),
+            });
+
+            tx.set(
+              carryRef,
+              {
+                unit: report.unit,
+                date: nextDate,
+                openingBalance: closing,
+                closingBalance: closing,
+                sourceReportId: reportId,
+                updatedAt: serverTimestamp(),
+              },
+              { merge: true }
+            );
+
+            tx.set(auditRef, {
+              action: "LOCK_AND_CARRY_OVER",
+              targetDoc: `daily_reports/${reportId}`,
+              actorEmail: currentUser.email,
+              beforeStatus: cur.status,
+              afterStatus: "locked",
+              closingBalance: closing,
+              createdAt: serverTimestamp(),
+            });
+          });
+
+          showToast(`Laporan ${reportId} berhasil dikunci & carry-over diperbarui.`, "success");
+          await loadReports();
+        } catch (err) {
+          showToast(`Gagal tutup hari: ${err.message}`, "error");
+        }
+      }
+
+      // Export CSV
+      $("exportCsvBtn").addEventListener("click", () => {
+        if (!allReports.length) return showToast("Tidak ada data untuk diexport.", "info");
+        const headers = ["ID", "Unit", "Tanggal", "BANK", "CASH", "Refund", "Rounding", "Budgeting", "NetTotal", "Status", "UpdatedBy"];
+        const rows = allReports.map((r) =>
+          [r.id, r.unit, r.date, r.bank || 0, r.cash || 0, r.refund || 0, r.rounding || 0, r.budgeting || 0, r.netTotal || 0, r.status || "draft", r.updatedBy || ""]
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+            .join(",")
+        );
+        const csv = [headers.join(","), ...rows].join("
+");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `wtj-laporan-harian-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("File CSV berhasil diunduh.", "success");
+      });
+
+      $("refreshBtn").addEventListener("click", async () => {
+        await loadReports();
+        showToast("Data berhasil diperbarui.", "info");
+      });
+
+      // Auth handlers
+      $("loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        $("loginError").classList.add("hidden");
+        const btn = $("loginSubmitBtn");
+        btn.disabled = true;
+        try {
+          await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+        } catch (err) {
+          $("loginError").textContent = `Login gagal: ${err.message}`;
+          $("loginError").classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("logoutBtn").addEventListener("click", () => signOut(auth));
+
+      $("reportForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!currentUser) return;
+        const unit = $("unit").value;
+        const date = $("date").value;
+        const docId = `${unit}_${date}`;
+        const v = calcValues();
+
+        try {
+          await setDoc(
+            doc(db, "daily_reports", docId),
+            {
+              unit,
+              date,
+              bank: v.bank,
+              cash: v.cash,
+              refund: v.refund,
+              rounding: v.rounding,
+              budgeting: v.budgeting,
+              netTotal: v.net,
+              notes: $("notes").value.trim(),
+              status: "draft",
+              updatedBy: currentUser.email,
+              updatedAt: serverTimestamp(),
+            },
+            { merge: true }
+          );
+          showToast(`Draft ${docId} berhasil disimpan.`, "success");
+          await loadReports();
+          switchTab("ledger");
+        } catch (err) {
+          showToast(`Gagal simpan: ${err.message}`, "error");
+        }
+      });
+
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        if (user) {
+          $("loginView").classList.add("hidden");
+          $("appView").classList.remove("hidden");
+          $("sidebarUserEmail").textContent = user.email;
+          lucide.createIcons();
+          switchTab("dashboard");
+          await loadReports();
+        } else {
+          $("appView").classList.add("hidden");
+          $("loginView").classList.remove("hidden");
+          lucide.createIcons();
+        }
+      });
+
+      lucide.createIcons();
+    </script>
+  </body>
+</html>
